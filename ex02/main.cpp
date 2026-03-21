@@ -1,112 +1,105 @@
 #include <iostream>
 #include "Array.hpp"
 
-struct t_data {
-	int num;
-	char letter;
-};
-
-int main(int, char**)
+int main( void )
 {
-	std::cout << "\n===default constructor ===" << std::endl;
-	Array<int> emptyArr;
-	std::cout << "size: " << emptyArr.size() << std::endl;
+	// --- default constructor ---
+	std::cout << "=== default constructor ===" << std::endl;
+	Array<int> empty;
+	std::cout << "size: " << empty.size() << std::endl;
 
-
-	std::cout << "\n===index out of range ===" << std::endl;
+	// --- out of range on empty array ---
+	std::cout << "\n=== out of range on empty array ===" << std::endl;
 	try {
-		std::cout << "emptyArr[5]: " << emptyArr[5] << std::endl;
-	}
-	catch (std::exception &e) {
-		std::cout << "exception caught: " << e.what() << std::endl;
+		empty[0];
+	} catch (std::exception &e) {
+		std::cout << "caught: " << e.what() << std::endl;
 	}
 
-	std::cout << "\n===int array ===" << std::endl;
+	// --- int array fill and access ---
+	std::cout << "\n=== int array (size 5) ===" << std::endl;
 	Array<int> intArr(5);
-	int i = 0;
-	while (i < 5) {
-		intArr[i] = i;
-		i++;
-	}
-	std::cout << "size: " << intArr.size() << std::endl;
+	for (unsigned int i = 0; i < intArr.size(); i++)
+		intArr[i] = (int)(i * i);
 	std::cout << "values: ";
-	i = 0;
-	while (i < 5) {
+	for (unsigned int i = 0; i < intArr.size(); i++)
 		std::cout << intArr[i] << " ";
-		i++;
-	}
 	std::cout << std::endl;
 
-
-	std::cout << "\n===double array ===" << std::endl;
-	Array<double> doubleArr(10);
-	i = 0;
-	while (i < 10) {
-		doubleArr[i] = i / 2.0;
-		i++;
+	// --- out of range on filled array ---
+	std::cout << "\n=== out of range on filled array ===" << std::endl;
+	try {
+		intArr[5];
+	} catch (std::exception &e) {
+		std::cout << "caught: " << e.what() << std::endl;
 	}
-	std::cout << "size: " << doubleArr.size() << std::endl;
-	std::cout << "values: ";
-	i = 0;
-	while (i < 10) {
-		std::cout << doubleArr[i] << " ";
-		i++;
+	try {
+		intArr[100];
+	} catch (std::exception &e) {
+		std::cout << "caught: " << e.what() << std::endl;
 	}
-	std::cout << std::endl;
 
+	// --- copy constructor (deep copy) ---
+	std::cout << "\n=== copy constructor (deep copy) ===" << std::endl;
+	Array<int> intCopy(intArr);
+	intCopy[0] = 999;
+	std::cout << "original[0]: " << intArr[0] << " (must be unchanged)" << std::endl;
+	std::cout << "copy[0]:     " << intCopy[0] << std::endl;
 
-	std::cout << "\n===copy constructor ===" << std::endl;
-	Array<int> intArrCopy(intArr);
-	std::cout << "size: " << intArrCopy.size() << std::endl;
-	std::cout << "values: ";
-	i = 0;
-	while (i < 5) {
-		std::cout << intArrCopy[i] << " ";
-		i++;
-	}
-	std::cout << std::endl;
+	// --- assignment operator (deep copy) ---
+	std::cout << "\n=== assignment operator (deep copy) ===" << std::endl;
+	Array<int> intAssign(3);
+	intAssign = intArr;
+	intAssign[1] = -42;
+	std::cout << "original[1]: " << intArr[1] << " (must be unchanged)" << std::endl;
+	std::cout << "assigned[1]: " << intAssign[1] << std::endl;
 
-
-	std::cout << "\n===assignment operator ===" << std::endl;
-	Array<double> doubleArrCopy = doubleArr;
-	std::cout << "size: " << doubleArrCopy.size() << std::endl;
-	std::cout << "values: ";
-	i = 0;
-	while (i < 10) {
-		std::cout << doubleArrCopy[i] << " ";
-		i++;
-	}
-	std::cout << std::endl;
-
-
-	std::cout << "\n===const array ===" << std::endl;
+	// --- const array (read-only access) ---
+	std::cout << "\n=== const array ===" << std::endl;
 	const Array<int> constArr(intArr);
 	std::cout << "size: " << constArr.size() << std::endl;
 	std::cout << "values: ";
-	i = 0;
-	while (i < 5) {
+	for (unsigned int i = 0; i < constArr.size(); i++)
 		std::cout << constArr[i] << " ";
-		i++;
-	}
 	std::cout << std::endl;
-
-
-	std::cout << "\n===struct array ===" << std::endl;
-	Array<t_data> structArr(6);
-	i = 0;
-	while (i < 6) {
-		structArr[i].num = i;
-		structArr[i].letter = 'a' + i;
-		i++;
+	try {
+		constArr[10];
+	} catch (std::exception &e) {
+		std::cout << "out of range on const: " << e.what() << std::endl;
 	}
-	std::cout << "size: " << structArr.size() << std::endl;
+
+	// --- string array ---
+	std::cout << "\n=== string array ===" << std::endl;
+	Array<std::string> strArr(4);
+	strArr[0] = "alpha";
+	strArr[1] = "beta";
+	strArr[2] = "gamma";
+	strArr[3] = "delta";
 	std::cout << "values: ";
-	i = 0;
-	while (i < 6) {
-		std::cout << structArr[i].num << structArr[i].letter << " ";
-		i++;
-	}
+	for (unsigned int i = 0; i < strArr.size(); i++)
+		std::cout << "[" << strArr[i] << "] ";
 	std::cout << std::endl;
 
-	return (0);
+	// --- double array ---
+	std::cout << "\n=== double array ===" << std::endl;
+	Array<double> dblArr(6);
+	for (unsigned int i = 0; i < dblArr.size(); i++)
+		dblArr[i] = i * 0.5;
+	std::cout << "values: ";
+	for (unsigned int i = 0; i < dblArr.size(); i++)
+		std::cout << dblArr[i] << " ";
+	std::cout << std::endl;
+
+	// --- size 1 array ---
+	std::cout << "\n=== size 1 array ===" << std::endl;
+	Array<char> charArr(1);
+	charArr[0] = 'Z';
+	std::cout << "charArr[0]: " << charArr[0] << std::endl;
+	try {
+		charArr[1];
+	} catch (std::exception &e) {
+		std::cout << "out of range: " << e.what() << std::endl;
+	}
+
+	return 0;
 }
